@@ -351,6 +351,10 @@ export class SchwabClient {
     const contractType = type === "call" ? "CALL" : "PUT";
     const expiryStr = format(expiry, "yyyy-MM-dd");
 
+    // The `satisfies` keeps this a plain string map: no-deprecated reports a
+    // false positive on keys that collide with a deprecated String member
+    // (strike) via URLSearchParams' union init type.
+    // https://github.com/typescript-eslint/typescript-eslint/issues/13134
     const params = new URLSearchParams({
       symbol,
       contractType,
@@ -359,7 +363,7 @@ export class SchwabClient {
       toDate: expiryStr,
       strategy: "SINGLE",
       includeUnderlyingQuote: "true",
-    });
+    } satisfies Record<string, string>);
     const data = await this.makeApiRequest<SchwabOptionChainResponse>(
       `/marketdata/v1/chains?${params.toString()}`,
     );
